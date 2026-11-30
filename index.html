@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Course Registration System</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <!-- ======================================================================
+       1. Authentication View (Login, Create Account, Forgot Password)
+       ====================================================================== -->
+  <div id="authView" class="auth-shell">
+    <header class="auth-header">
+      <div class="auth-header-inner">
+        <span class="brand-title">🎓 Course Registration</span>
+        <span class="term-pill">Fall 2026 Semester</span>
+      </div>
+    </header>
+
+    <main class="auth-main">
+      <div class="auth-card card">
+        <div id="authMsg" class="msg" role="status" aria-live="polite"></div>
+
+        <!-- Sign In Panel -->
+        <section id="loginPanel" aria-labelledby="loginTitle">
+          <h1 id="loginTitle">Welcome back</h1>
+          <p class="sub">Sign in to access your course registration portal</p>
+
+          <form id="loginForm" novalidate>
+            <div class="field">
+              <label for="role">Role</label>
+              <select id="role" name="role">
+                <option value="s">Student</option>
+                <option value="a">Administrator</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="em">University email</label>
+              <input id="em" name="email" type="email" value="omar@student.edu" required autocomplete="email">
+            </div>
+
+            <div class="field">
+              <label for="pw">Password</label>
+              <input id="pw" name="password" type="password" value="12345678" required autocomplete="current-password">
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+            </div>
+          </form>
+
+          <p class="auth-links">
+            New student?
+            <button type="button" class="link-btn" id="openRegister">Create account</button>
+            <span class="dot">·</span>
+            <button type="button" class="link-btn" id="openForgot">Forgot password</button>
+          </p>
+        </section>
+
+        <!-- Create Account Panel -->
+        <section id="registerPanel" class="hidden" aria-labelledby="registerTitle">
+          <h1 id="registerTitle">Create Student Account</h1>
+          <p class="sub">Register for Fall 2026 course access</p>
+
+          <form id="registerForm" novalidate>
+            <div class="field">
+              <label for="regName">Full name</label>
+              <input id="regName" type="text" placeholder="e.g. Sara Mohamed" required>
+            </div>
+
+            <div class="field">
+              <label for="regEmail">University email</label>
+              <input id="regEmail" type="email" placeholder="name@student.edu" required>
+            </div>
+
+            <div class="field">
+              <label for="regPw">Password</label>
+              <input id="regPw" type="password" placeholder="At least 6 characters" required>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary btn-block">Create Account</button>
+            </div>
+          </form>
+
+          <p class="auth-links">
+            Already have an account?
+            <button type="button" class="link-btn back-to-login">Back to sign in</button>
+          </p>
+        </section>
+
+        <!-- Forgot Password Panel -->
+        <section id="forgotPanel" class="hidden" aria-labelledby="forgotTitle">
+          <h1 id="forgotTitle">Reset Password</h1>
+          <p class="sub">Enter your university email to receive reset instructions</p>
+
+          <form id="forgotForm" novalidate>
+            <div class="field">
+              <label for="forgotEmail">University email</label>
+              <input id="forgotEmail" type="email" placeholder="omar@student.edu" required>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary btn-block">Send Reset Link</button>
+            </div>
+          </form>
+
+          <p class="auth-links">
+            Remembered your password?
+            <button type="button" class="link-btn back-to-login">Back to sign in</button>
+          </p>
+        </section>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <span>Student Course Registration System · Fall 2026</span>
+        <span>Academic Portal</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ======================================================================
+       2. Application Shell (Sidebar + Topbar + Dynamic Views)
+       ====================================================================== -->
+  <div id="appShell" class="app-shell hidden">
+    <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <aside id="sidebar" class="sidebar" aria-label="Main navigation">
+      <div class="sidebar-brand">
+        <span class="brand-icon" aria-hidden="true">🎓</span>
+        <div>
+          <div class="brand-name">Course Portal</div>
+          <div class="brand-term">Fall 2026</div>
+        </div>
+      </div>
+
+      <div class="sidebar-user">
+        <div id="sidebarUserName" class="user-name">Omar Adel</div>
+        <div id="sidebarUserRole" class="user-role">Student</div>
+      </div>
+
+      <nav id="sidebarNav" class="sidebar-nav" aria-label="Sections">
+        <button type="button" class="nav-item" data-view="dashboard" data-role="student">
+          Dashboard
+        </button>
+        <button type="button" class="nav-item" data-view="courses" data-role="student">
+          Courses
+        </button>
+        <button type="button" class="nav-item" data-view="schedule" data-role="student">
+          My Schedule
+        </button>
+        <button type="button" class="nav-item" data-view="admin" data-role="admin">
+          Admin Panel
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button type="button" id="logoutBtn" class="btn btn-ghost btn-block">
+          Logout
+        </button>
+      </div>
+    </aside>
+
+    <div class="app-workspace">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button
+            type="button"
+            id="menuToggle"
+            class="menu-toggle"
+            aria-label="Open navigation menu"
+            aria-expanded="false"
+            aria-controls="sidebar"
+          >
+            ☰
+          </button>
+          <span id="topbarTitle" class="topbar-title">Dashboard</span>
+        </div>
+        <div class="topbar-right">
+          <span id="topbarCreditBadge" class="credit-pill">6 / 18 Credits</span>
+        </div>
+      </header>
+
+      <main class="app-main">
+        <div id="msg" class="msg" role="status" aria-live="polite"></div>
+
+        <!-- View: Dashboard -->
+        <section id="view-dashboard" class="view hidden" aria-labelledby="welcomeHeading">
+          <div class="page-head">
+            <h1 id="welcomeHeading">Welcome, Omar Adel</h1>
+            <p id="studentMeta" class="sub">
+              Student No. 20260412 · Computer Science · Level 2 · Fall 2026
+            </p>
+          </div>
+
+          <div id="dashStats" class="stats-grid"></div>
+
+          <section class="card">
+            <div class="card-head">
+              <h2>Registered Courses</h2>
+              <div class="btn-group">
+                <button type="button" class="btn btn-primary" data-nav="courses">
+                  Browse Courses
+                </button>
+                <button type="button" class="btn btn-secondary" data-nav="schedule">
+                  My Schedule
+                </button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table id="dashTable"></table>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2>Announcements</h2>
+            <ul class="notice-list">
+              <li>Registration closes on Dec 3, 2026.</li>
+              <li>Maximum load is 18 credit hours per semester.</li>
+            </ul>
+          </section>
+        </section>
+
+        <!-- View: Courses -->
+        <section id="view-courses" class="view hidden" aria-labelledby="coursesHeading">
+          <div class="page-head">
+            <h1 id="coursesHeading">Available Courses</h1>
+            <p class="sub">Fall 2026 · Browse courses, check available seats, and register</p>
+          </div>
+
+          <section class="card filter-card" aria-label="Course filters">
+            <div class="filter-row">
+              <input
+                id="courseSearch"
+                type="search"
+                placeholder="Search by code, title, or instructor..."
+                aria-label="Search courses"
+              >
+              <select id="courseFilter" aria-label="Filter by seat availability">
+                <option value="">All availability</option>
+                <option value="o">Open only</option>
+              </select>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="table-wrap">
+              <table id="coursesTable"></table>
+            </div>
+          </section>
+        </section>
+
+        <!-- View: Course Details -->
+        <section id="view-details" class="view hidden" aria-label="Course details">
+          <div class="page-actions-top">
+            <button type="button" class="btn btn-secondary" data-nav="courses">
+              ← Back to Courses
+            </button>
+            <button type="button" class="btn btn-secondary" data-nav="schedule">
+              View My Schedule
+            </button>
+          </div>
+
+          <section id="detailsCard" class="card"></section>
+        </section>
+
+        <!-- View: My Schedule -->
+        <section id="view-schedule" class="view hidden" aria-labelledby="scheduleHeading">
+          <div class="page-head">
+            <h1 id="scheduleHeading">My Weekly Schedule</h1>
+            <p class="sub">Fall 2026 · Click any scheduled course block to view details</p>
+          </div>
+
+          <section class="card">
+            <div class="table-wrap">
+              <table id="scheduleTable" class="timetable"></table>
+            </div>
+          </section>
+
+          <section class="card schedule-summary">
+            <div class="summary-text">
+              <span class="summary-label">Total credit hours:</span>
+              <strong id="scheduleCredits">0 / 18</strong>
+            </div>
+            <div class="btn-group">
+              <button type="button" class="btn btn-primary" data-nav="courses">
+                Browse Available Courses
+              </button>
+              <button type="button" class="btn btn-secondary" data-nav="dashboard">
+                Back to Dashboard
+              </button>
+            </div>
+          </section>
+        </section>
+
+        <!-- View: Admin Panel -->
+        <section id="view-admin" class="view hidden" aria-labelledby="adminHeading">
+          <div class="page-head">
+            <h1 id="adminHeading">Administrator Panel</h1>
+            <p class="sub">Manage courses, seat capacity, and current enrollment</p>
+          </div>
+
+          <div id="adminStats" class="stats-grid"></div>
+
+          <section class="card">
+            <h2>Add Course</h2>
+            <form id="addCourseForm" class="admin-form" novalidate>
+              <input
+                id="nc"
+                type="text"
+                placeholder="Code (e.g. CS301)"
+                aria-label="Course code"
+                required
+              >
+              <input
+                id="nt"
+                type="text"
+                placeholder="Course title"
+                aria-label="Course title"
+                required
+              >
+              <input
+                id="ncap"
+                type="number"
+                min="1"
+                placeholder="Capacity"
+                aria-label="Course capacity"
+                required
+              >
+              <button type="submit" class="btn btn-primary">Add Course</button>
+            </form>
+          </section>
+
+          <section class="card">
+            <h2>Courses</h2>
+            <div class="table-wrap">
+              <table id="adminTable"></table>
+            </div>
+          </section>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <div class="footer-inner">
+          <span>Student Course Registration System · Fall 2026</span>
+          <span id="footerViewLinks" class="footer-links"></span>
+        </div>
+      </footer>
+    </div>
+  </div>
+</body>
+</html>
